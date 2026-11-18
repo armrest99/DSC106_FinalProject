@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay the Palisades and Eaton fires through GOES-18 satellite observations from January 2025.">
+  <title>Fire From Orbit | January 2025 Los Angeles Wildfires</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/d3.v7.9.0.min.js"></script>
+  <script defer src="./main.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Los Angeles · January 2025</p>
+      <h1>Fire From Orbit</h1>
+      <p class="intro">On January 7, the first GOES-18 detection in our dataset for Palisades came eight hours before Eaton’s. Compare the fires’ intensity through the first night, then follow the smoke offshore in five daylight snapshots.</p>
+    </header>
+
+    <section class="explorer" aria-labelledby="fire-heading">
+      <div class="section-heading">
+        <h2 id="fire-heading">How intense were the fires?</h2>
+        <span class="eyebrow">GOES-18 · Jan 7–12</span>
+      </div>
+      <p class="section-description">Fire radiative power estimates how much energy a fire radiates per second. Compare the satellite measurements for Palisades and Eaton in gigawatts (GW).</p>
+      <div class="controls">
+        <label for="fire-period">Date range
+          <select id="fire-period" disabled>
+            <option value="early">Jan 7–8</option>
+            <option value="all">Jan 7–12</option>
+          </select>
+        </label>
+        <label for="fire-resolution">Time resolution
+          <select id="fire-resolution" disabled>
+            <option value="hourly">Hourly mean</option>
+            <option value="scan">5-minute scan totals</option>
+          </select>
+        </label>
+      </div>
+      <div class="fire-readout">
+        <p id="fire-time">Loading fire observations…</p>
+        <ul id="fire-values" class="timeline-key" aria-label="Fire radiative power at the selected time"></ul>
+      </div>
+      <div id="timeline-stage">
+        <svg id="timeline" role="img" aria-label="Time series of measured fire radiative power for Palisades and Eaton" aria-describedby="fire-method"></svg>
+      </div>
+      <label class="time-slider" for="fire-slider">Explore time
+        <input id="fire-slider" type="range" disabled>
+      </label>
+      <p id="fire-method" class="help">Hover, tap, or use the slider to read values. Hourly means use scans with measured power for each fire. Gaps indicate missing measurements.</p>
+      <p id="fire-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="explorer" aria-labelledby="smoke-heading">
+      <div class="section-heading">
+        <h2 id="smoke-heading">Where did the smoke go?</h2>
+        <span class="eyebrow">GOES-18 · Jan 7–10</span>
+      </div>
+      <p class="section-description">On January 8, smoke extended southwest over the Pacific. Change snapshots to follow the plume, and switch layers to compare the satellite image with the aerosol measurements.</p>
+      <div class="smoke-layout">
+        <figure>
+          <div id="map-stage" class="map-stage">
+            <canvas id="map-raster" aria-hidden="true"></canvas>
+            <svg id="smoke-map" role="img" aria-label="GOES-18 smoke map of Southern California and the Pacific Ocean" aria-describedby="smoke-method"></svg>
+          </div>
+          <figcaption id="smoke-method" class="help">Aerosol optical depth (AOD) measures how much airborne particles, including smoke, obscure light through the atmospheric column.</figcaption>
+        </figure>
+        <div class="smoke-controls">
+          <label for="smoke-time">Snapshot (PST)
+            <select id="smoke-time" disabled><option>Loading snapshots…</option></select>
+          </label>
+          <label for="smoke-layer">Map layer
+            <select id="smoke-layer" disabled>
+              <option value="aod">Aerosol optical depth</option>
+              <option value="image">Satellite image</option>
+            </select>
+          </label>
+          <div id="smoke-legend" class="smoke-legend">
+            <p>Aerosol optical depth</p>
+            <div class="aod-ramp" aria-hidden="true"></div>
+            <div class="aod-ticks" aria-hidden="true"><span>0</span><span>1.25</span><span>2.5+</span></div>
+            <p class="help"><span class="missing-key" aria-hidden="true"></span> Gray shows where the satellite returned no AOD measurement.</p>
+          </div>
+          <p id="smoke-detail" class="help">Hover or tap the map to inspect an aerosol measurement.</p>
+        </div>
+      </div>
+      <p id="smoke-error" class="error" role="alert" hidden></p>
+      <noscript><p>Enable JavaScript to explore the fire and smoke data.</p></noscript>
+    </section>
+
+    <section class="writeup" aria-labelledby="writeup-heading">
+      <h2 id="writeup-heading">Writeup</h2>
+      <div class="writeup-grid">
+        <section>
+          <p>We prepared GOES-18 fire detections, aerosol measurements, and satellite imagery for the Palisades and Eaton fires. We built a D3 chart that compares the two fires’ measured radiative power across individual scans and hourly averages. Readers can focus on January 7–8 or explore the full range of available fire observations. A separate map lets readers compare the extent of the plume across five snapshots and switch between aerosol measurements and the satellite image.</p>
+        </section>
+        <section>
+          <p>The hardest design problem will be helping readers distinguish changes in the fires from changes in what the satellite could measure. The five-minute fire readings can vary sharply, and the hourly averages can hide brief spikes. The smoke map has only five snapshots, so several hours can pass between adjacent views. We also need to show that clouds or dense smoke can prevent aerosol retrievals, leaving gaps even where a plume is visible in the satellite image.</p>
+        </section>
+      </div>
+    </section>
+
+    <footer>
+      <p>Matthew Do, Amrith Krishnakumar, and Venkata Mangalampeta · DSC 106</p>
+      <p>Data from <a href="https://registry.opendata.aws/noaa-goes/">NOAA GOES-18</a> (ABI FDCC, AODC, and MCMIPC). Coastline from Natural Earth. All times are Pacific Standard Time.</p>
+    </footer>
+  </main>
+</body>
+</html>
