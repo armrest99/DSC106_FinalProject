@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Replay the Palisades and Eaton fires through GOES-18 satellite observations from January 2025.">
+  <meta name="description" content="Replay the January 2025 Palisades and Eaton fires through five days of GOES-18 satellite observations, and see what the view from orbit missed.">
   <title>Fire From Orbit | January 2025 Los Angeles Wildfires</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./vendor/d3.v7.9.0.min.js"></script>
@@ -12,63 +12,100 @@
 <body>
   <main class="page">
     <header class="hero">
-      <p class="eyebrow">Los Angeles · January 2025</p>
+      <p class="eyebrow">Los Angeles · January 7–12, 2025</p>
       <h1>Fire From Orbit</h1>
-      <p class="intro">On January 7, the first GOES-18 detection in our dataset for Palisades came eight hours before Eaton’s. Compare the fires’ intensity through the first night, then follow the smoke offshore in five daylight snapshots.</p>
+      <p class="dek">Two wildfires broke out on opposite sides of Los Angeles. A satellite 22,000 miles above captured both fires every five minutes. What did it see and what did it miss?</p>
+      <p class="intro">On January 7, 2025, Santa Ana winds drove the Palisades Fire through the Santa Monica Mountains and the Eaton Fire through the foothills above Altadena. NOAA’s GOES-18 satellite recorded their heat, their smoke, and the clouds in between.</p>
+      <ul class="stat-strip" aria-label="Key numbers">
+        <li><strong>8 hours</strong><span>between the satellite’s first detections of Palisades and Eaton</span></li>
+        <li><strong id="stat-peak">24 GW</strong><span>peak radiative power of Palisades, reached at 11 PM on the first night</span></li>
+        <li><strong id="stat-ratio">3.8×</strong><span>as much radiant energy measured from Palisades as from Eaton</span></li>
+      </ul>
+      <nav class="chapter-nav" aria-label="Chapters">
+        <a href="#fire-heading"><span>1</span>The first night</a>
+        <a href="#smoke-heading"><span>2</span>The smoke</a>
+        <a href="#toll-heading"><span>3</span>The toll</a>
+        <a href="#takeaway-heading"><span>4</span>Takeaway</a>
+        <a href="#video-heading"><span>▶</span>2-minute video</a>
+      </nav>
     </header>
 
-    <section class="explorer" aria-labelledby="fire-heading">
+    <section class="chapter" aria-labelledby="fire-heading">
       <div class="section-heading">
-        <h2 id="fire-heading">How intense were the fires?</h2>
-        <span class="eyebrow">GOES-18 · Jan 7–12</span>
+        <p class="chapter-number">Chapter 1</p>
+        <h2 id="fire-heading">Two fires, eight hours apart</h2>
+        <span class="eyebrow">GOES-18 fire detections · Jan 7–12</span>
       </div>
-      <p class="section-description">Fire radiative power estimates how much energy a fire radiates per second. Compare the satellite measurements for Palisades and Eaton in gigawatts (GW).</p>
+      <p class="section-description">Fire radiative power measures how much heat a fire gives off each second, estimated from how bright the fire looks in the satellite’s 2-km pixels. One gigawatt (GW) is roughly the output of one large power plant. Step through the first night, or explore the record yourself.</p>
+
+      <div class="stepper" role="group" aria-label="Story steps for the fire chart">
+        <button type="button" class="step" data-step="0"><span>10:31 AM</span>Palisades appears</button>
+        <button type="button" class="step" data-step="1"><span>6:31 PM</span>Eaton ignites</button>
+        <button type="button" class="step" data-step="2"><span>11 PM</span>The peak</button>
+        <button type="button" class="step" data-step="3"><span>Jan 8</span>Half the energy, gone</button>
+        <button type="button" class="step" data-step="4"><span>Jan 7–12</span>The long tail</button>
+      </div>
+      <p id="story-note" class="story-note" aria-live="polite">Choose a step above to walk through the first night.</p>
+
       <div class="controls">
+        <label for="fire-measure">Show
+          <select id="fire-measure" disabled>
+            <option value="power">Power at each moment (GW)</option>
+            <option value="energy">Energy released so far (TJ)</option>
+          </select>
+        </label>
         <label for="fire-period">Date range
           <select id="fire-period" disabled>
-            <option value="early">Jan 7–8</option>
-            <option value="all">Jan 7–12</option>
+            <option value="early">Jan 7–8 (first night)</option>
+            <option value="all">Jan 7–12 (all data)</option>
           </select>
         </label>
         <label for="fire-resolution">Time resolution
           <select id="fire-resolution" disabled>
             <option value="hourly">Hourly mean</option>
-            <option value="scan">5-minute scan totals</option>
+            <option value="scan">Every 5-minute scan</option>
           </select>
         </label>
       </div>
       <div class="fire-readout">
         <p id="fire-time">Loading fire observations…</p>
-        <ul id="fire-values" class="timeline-key" aria-label="Fire radiative power at the selected time"></ul>
+        <ul id="fire-values" class="timeline-key" aria-label="Fire values at the selected time"></ul>
       </div>
       <div id="timeline-stage">
-        <svg id="timeline" role="img" aria-label="Time series of measured fire radiative power for Palisades and Eaton" aria-describedby="fire-method"></svg>
+        <svg id="timeline" role="img" aria-label="Time series of fire radiative power measured by GOES-18 for the Palisades and Eaton fires" aria-describedby="fire-method"></svg>
       </div>
       <label class="time-slider" for="fire-slider">Explore time
         <input id="fire-slider" type="range" disabled>
       </label>
-      <p id="fire-method" class="help">Hover, tap, or use the slider to read values. Hourly means use scans with measured power for each fire. Gaps indicate missing measurements.</p>
+      <p id="fire-method" class="help"><span class="night-key" aria-hidden="true"></span> Shaded bands mark night (5 PM–7 AM). Breaks in a line mean the satellite recorded no measurable fire power for that fire.</p>
       <p id="fire-error" class="error" role="alert" hidden></p>
     </section>
 
-    <section class="explorer" aria-labelledby="smoke-heading">
+    <section class="chapter" aria-labelledby="smoke-heading">
       <div class="section-heading">
-        <h2 id="smoke-heading">Where did the smoke go?</h2>
-        <span class="eyebrow">GOES-18 · Jan 7–10</span>
+        <p class="chapter-number">Chapter 2</p>
+        <h2 id="smoke-heading">The smoke went out to sea, and sometimes out of sight</h2>
+        <span class="eyebrow">GOES-18 aerosols and imagery · Jan 7–10</span>
       </div>
-      <p class="section-description">On January 8, smoke extended southwest over the Pacific. Change snapshots to follow the plume, and switch layers to compare the satellite image with the aerosol measurements.</p>
+      <p class="section-description">Aerosol optical depth (AOD) measures how much smoke and other particles dim sunlight passing through the air. Clean air reads about 0.1, and thick smoke reads above 1. Step through five daytime snapshots. Then switch to the satellite image to see what the measurement missed.</p>
+
+      <div class="snapshot-bar">
+        <button type="button" id="smoke-play" class="play" aria-label="Play the snapshots in order" disabled>▶ Play</button>
+        <div id="smoke-steps" class="snapshot-steps" role="group" aria-label="Smoke snapshots"></div>
+      </div>
+
       <div class="smoke-layout">
         <figure>
           <div id="map-stage" class="map-stage">
             <canvas id="map-raster" aria-hidden="true"></canvas>
-            <svg id="smoke-map" role="img" aria-label="GOES-18 smoke map of Southern California and the Pacific Ocean" aria-describedby="smoke-method"></svg>
+            <svg id="smoke-map" role="img" aria-label="GOES-18 smoke map of Southern California and the Pacific Ocean" aria-describedby="smoke-caption"></svg>
           </div>
-          <figcaption id="smoke-method" class="help">Aerosol optical depth (AOD) measures how much airborne particles, including smoke, obscure light through the atmospheric column.</figcaption>
         </figure>
         <div class="smoke-controls">
-          <label for="smoke-time">Snapshot (PST)
-            <select id="smoke-time" disabled><option>Loading snapshots…</option></select>
-          </label>
+          <div id="smoke-caption" class="story-note smoke-caption" aria-live="polite">
+            <p class="caption-time">Loading snapshots…</p>
+            <p class="caption-text"></p>
+          </div>
           <label for="smoke-layer">Map layer
             <select id="smoke-layer" disabled>
               <option value="aod">Aerosol optical depth</option>
@@ -79,8 +116,9 @@
             <p>Aerosol optical depth</p>
             <div class="aod-ramp" aria-hidden="true"></div>
             <div class="aod-ticks" aria-hidden="true"><span>0</span><span>1.25</span><span>2.5+</span></div>
-            <p class="help"><span class="missing-key" aria-hidden="true"></span> Gray shows where the satellite returned no AOD measurement.</p>
+            <p class="help"><span class="missing-key" aria-hidden="true"></span> No reading: cloud, or smoke too thick to measure</p>
           </div>
+          <p class="help"><span class="contour-key" aria-hidden="true"></span> Dashed outline: thick smoke (AOD ≥ 1)</p>
           <p id="smoke-detail" class="help">Hover or tap the map to inspect an aerosol measurement.</p>
         </div>
       </div>
@@ -88,21 +126,85 @@
       <noscript><p>Enable JavaScript to explore the fire and smoke data.</p></noscript>
     </section>
 
-    <section class="writeup" aria-labelledby="writeup-heading">
-      <h2 id="writeup-heading">Writeup</h2>
-      <div class="writeup-grid">
+    <section class="chapter" aria-labelledby="toll-heading">
+      <div class="section-heading">
+        <p class="chapter-number">Chapter 3</p>
+        <h2 id="toll-heading">But the bigger fire from orbit was not the deadlier one</h2>
+        <span class="eyebrow">Satellite record vs. Cal Fire and LA County totals</span>
+      </div>
+      <p class="section-description">By every measure the satellite recorded, Palisades was the bigger fire. It started first, burned hotter, and released almost four times as much radiant energy. Before you see what happened on the ground, make a guess.</p>
+
+      <div id="guess" class="guess">
+        <p class="guess-question">Which fire destroyed more homes and buildings?</p>
+        <div class="guess-buttons">
+          <button type="button" class="guess-button palisades" data-guess="Palisades">Palisades</button>
+          <button type="button" class="guess-button eaton" data-guess="Eaton">Eaton</button>
+        </div>
+        <p id="guess-result" class="guess-result" aria-live="polite"></p>
+      </div>
+
+      <div id="toll-chart" class="toll-chart" aria-label="Comparison of satellite measurements and ground impacts for the Palisades and Eaton fires"></div>
+      <p id="toll-note" class="toll-note" hidden>Eaton burned 40% less land than Palisades, yet it destroyed 38% more structures and took seven more lives. For every 100 acres burned, it destroyed <strong>67</strong> structures, compared with <strong>29</strong> for Palisades. Much of the Palisades Fire burned through the brush of the Santa Monica Mountains. Eaton raced downhill into the densely built neighborhoods of Altadena. The satellite measures heat. It cannot measure what is in the fire’s path.</p>
+      <p class="help"></p>
+    </section>
+
+    <section class="chapter takeaway" aria-labelledby="takeaway-heading">
+      <div class="section-heading">
+        <p class="chapter-number">Chapter 4</p>
+        <h2 id="takeaway-heading">Therefore: heat from orbit is not harm on the ground</h2>
+      </div>
+      <p class="takeaway-lede">From 22,000 miles away, GOES-18 spotted each fire almost as soon as it started. It measured which one burned hotter and tracked their smoke more than 100 miles out to sea. But the fire that looked smaller from space destroyed more homes and took more lives because of <em>where</em> it burned.</p>
+      <div class="takeaway-grid">
         <section>
-          <p>We prepared GOES-18 fire detections, aerosol measurements, and satellite imagery for the Palisades and Eaton fires. We built a D3 chart that compares the two fires’ measured radiative power across individual scans and hourly averages. Readers can focus on January 7–8 or explore the full range of available fire observations. A separate map lets readers compare the extent of the plume across five snapshots and switch between aerosol measurements and the satellite image.</p>
+          <h3>The first night decided the fire’s energy</h3>
+          <p>Palisades released half of its measured energy within 21 hours of first detection, and Eaton within 9 hours. The worst came overnight, when the winds were strongest.</p>
         </section>
         <section>
-          <p>The hardest design problem will be helping readers distinguish changes in the fires from changes in what the satellite could measure. The five-minute fire readings can vary sharply, and the hourly averages can hide brief spikes. The smoke map has only five snapshots, so several hours can pass between adjacent views. We also need to show that clouds or dense smoke can prevent aerosol retrievals, leaving gaps even where a plume is visible in the satellite image.</p>
+          <h3>The satellite goes blind when it matters most</h3>
+          <p>Clouds erased 85% of the aerosol map on the morning of January 8. The thickest smoke near the fires often returned no reading at all. A gap in the data is not a gap in the danger.</p>
+        </section>
+        <section>
+          <h3>Intensity needs a map of people</h3>
+          <p>Heat measured from orbit is the best early warning we have. To judge risk, it has to be read alongside where people live, how tightly homes are packed, and how fast they can leave.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="chapter" aria-labelledby="video-heading">
+      <div class="section-heading">
+        <h2 id="video-heading">Watch the 2-minute walkthrough</h2>
+      </div>
+      <div id="video-frame" class="video-frame" data-youtube-id="">
+        <p class="video-placeholder">Video coming soon.</p>
+      </div>
+    </section>
+
+    <section class="chapter methods" aria-labelledby="methods-heading">
+      <div class="section-heading">
+        <h2 id="methods-heading">About the data</h2>
+      </div>
+      <div class="methods-grid">
+        <section>
+          <h3>Fire radiative power</h3>
+          <p>We used the GOES-18 ABI Fire Detection and Characterization product. Each 5 minute scan reports fire pixels with an estimated radiative power. We kept detections flagged good, saturated, cloudy, high probability, or medium probability. Then we tagged each pixel with the nearest fire origin, which separates Palisades and Eaton from smaller nearby fires such as Hurst and Kenneth, and summed the pixels for each fire and scan. Hourly values average the scans that measured power. It counts only what the satellite measured, so missed scans add nothing.</p>
+        </section>
+        <section>
+          <h3>Smoke</h3>
+          <p>AOD comes from the GOES-18 Aerosol Optical Depth product, and the images are true color composites built from the Multiband Cloud and Moisture Imagery product. Each snapshot pairs an AOD scan with an image taken at the same time over Southern California. AOD is only measured in daylight. The algorithm drops pixels it classifies as cloud, and the densest smoke near a fire is often classified that way.</p>
+        </section>
+        <section>
+          <h3>Design choices</h3>
+          <p>Palisades is drawn in blue with a solid line and Eaton in orange with a dashed line, so that two fires can be visualized without color. Missing measurements are left as breaks instead of being filled in. The guessing question in Chapter 3 comes before the reveal, so that readers can interact and take a guess given only the satellite’s version of the story before seeing the ground truth.</p>
+        </section>
+        <section>
+          <h3>Sources</h3>
+          <p>Satellite data: <a href="https://registry.opendata.aws/noaa-goes/">NOAA GOES-18 on AWS Open Data</a>. Coastline: Natural Earth. Ground totals (acres, structures destroyed, deaths): Cal Fire incident data and the <a href="https://file.lacounty.gov/SDSInter/lac/1199046_Eaton_Palisades_Fires_Anniversary_Fact_Sheet.pdf">LA County anniversary fact sheet</a>. All times are Pacific Standard Time.</p>
         </section>
       </div>
     </section>
 
     <footer>
-      <p>Matthew Do, Amrith Krishnakumar, and Venkata Mangalampeta · DSC 106</p>
-      <p>Data from <a href="https://registry.opendata.aws/noaa-goes/">NOAA GOES-18</a> (ABI FDCC, AODC, and MCMIPC). Coastline from Natural Earth. All times are Pacific Standard Time.</p>
+      <p>Matthew Do, Amrith Krishnakumar, and Venkata Mangalampeta · DSC 106 Final Project</p>
     </footer>
   </main>
 </body>
