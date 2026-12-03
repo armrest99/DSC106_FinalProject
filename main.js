@@ -661,19 +661,6 @@ function startToll(stats) {
   });
 }
 
-function startVideo() {
-  const frame = d3.select("#video-frame");
-  const id = (frame.attr("data-youtube-id") || "").trim();
-  if (!id) return;
-  frame.selectAll("*").remove();
-  frame.append("iframe")
-    .attr("src", "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id))
-    .attr("title", "Fire From Orbit: 2-minute walkthrough")
-    .attr("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture")
-    .attr("allowfullscreen", "");
-}
-
-startVideo();
 loadFireData().then(data => {
   startFire(data);
   startToll(data.stats);
